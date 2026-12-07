@@ -1,0 +1,143 @@
+{
+  "info": {
+    "name": "AgendaFácil",
+    "description": "Endpoints da API AgendaFácil (trabalho de Teste de Software). Ajuste a variável 'date' para uma data futura.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "date", "value": "2030-01-10" },
+    { "key": "appointmentId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "RF01 - Serviços",
+      "item": [
+        {
+          "name": "Listar serviços",
+          "request": { "method": "GET", "url": "{{baseUrl}}/services" }
+        }
+      ]
+    },
+    {
+      "name": "RF02 - Agendar",
+      "item": [
+        {
+          "name": "Criar agendamento (201)",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) { pm.collectionVariables.set('appointmentId', pm.response.json().id); }"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments",
+            "body": { "mode": "raw", "raw": "{\n  \"clientName\": \"João Silva\",\n  \"clientContact\": \"(11) 99999-0000\",\n  \"serviceId\": 3,\n  \"startDateTime\": \"{{date}}T10:00:00\"\n}" }
+          }
+        },
+        {
+          "name": "Horário ocupado considerando a duração (409 - RN04)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments",
+            "body": { "mode": "raw", "raw": "{\n  \"clientName\": \"Maria Souza\",\n  \"clientContact\": \"maria@email.com\",\n  \"serviceId\": 1,\n  \"startDateTime\": \"{{date}}T10:30:00\"\n}" }
+          }
+        },
+        {
+          "name": "Campos vazios (400 - RN01)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments",
+            "body": { "mode": "raw", "raw": "{\n  \"clientName\": \"\",\n  \"clientContact\": \"   \",\n  \"serviceId\": 1,\n  \"startDateTime\": \"{{date}}T11:00:00\"\n}" }
+          }
+        },
+        {
+          "name": "Serviço inexistente (404 - RN02)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments",
+            "body": { "mode": "raw", "raw": "{\n  \"clientName\": \"João Silva\",\n  \"clientContact\": \"(11) 99999-0000\",\n  \"serviceId\": 999,\n  \"startDateTime\": \"{{date}}T11:00:00\"\n}" }
+          }
+        },
+        {
+          "name": "Data passada (422 - RN03)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments",
+            "body": { "mode": "raw", "raw": "{\n  \"clientName\": \"João Silva\",\n  \"clientContact\": \"(11) 99999-0000\",\n  \"serviceId\": 1,\n  \"startDateTime\": \"2020-01-10T10:00:00\"\n}" }
+          }
+        },
+        {
+          "name": "Fora do expediente (422 - RN08)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments",
+            "body": { "mode": "raw", "raw": "{\n  \"clientName\": \"João Silva\",\n  \"clientContact\": \"(11) 99999-0000\",\n  \"serviceId\": 3,\n  \"startDateTime\": \"{{date}}T17:30:00\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "RF03 - Consultar",
+      "item": [
+        { "name": "Listar todos", "request": { "method": "GET", "url": "{{baseUrl}}/appointments" } },
+        {
+          "name": "Listar por data e status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/appointments?date={{date}}&status=ATIVO",
+              "host": ["{{baseUrl}}"], "path": ["appointments"],
+              "query": [{ "key": "date", "value": "{{date}}" }, { "key": "status", "value": "ATIVO" }]
+            }
+          }
+        },
+        { "name": "Buscar por id", "request": { "method": "GET", "url": "{{baseUrl}}/appointments/{{appointmentId}}" } },
+        { "name": "Buscar id inexistente (404)", "request": { "method": "GET", "url": "{{baseUrl}}/appointments/999999" } }
+      ]
+    },
+    {
+      "name": "RF04 - Cancelar",
+      "item": [
+        { "name": "Cancelar (200)", "request": { "method": "PATCH", "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel" } },
+        { "name": "Cancelar de novo (409 - RN05)", "request": { "method": "PATCH", "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel" } },
+        { "name": "Cancelar inexistente (404 - RN05)", "request": { "method": "PATCH", "url": "{{baseUrl}}/appointments/999999/cancel" } }
+      ]
+    },
+    {
+      "name": "RF05 - Disponibilidade",
+      "item": [
+        {
+          "name": "Horários livres",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/appointments/availability?date={{date}}&serviceId=1",
+              "host": ["{{baseUrl}}"], "path": ["appointments", "availability"],
+              "query": [{ "key": "date", "value": "{{date}}" }, { "key": "serviceId", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "Serviço inexistente (404)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/appointments/availability?date={{date}}&serviceId=999",
+              "host": ["{{baseUrl}}"], "path": ["appointments", "availability"],
+              "query": [{ "key": "date", "value": "{{date}}" }, { "key": "serviceId", "value": "999" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# Sobe a API:                    docker compose up --build
+# Testes de desempenho (k6):     docker compose --profile perf run --rm k6-seed
+#                                docker compose --profile perf run --rm k6-a
+#                                docker compose --profile perf run --rm k6-b
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - agendafacil-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  k6-seed: &k6
+    image: grafana/k6:latest
+    profiles: ["perf"]
+    depends_on:
+      api:
+        condition: service_healthy
+    working_dir: /work
+    volumes:
+      - ./performance:/work
+    environment:
+      BASE_URL: http://api:8080
+    command: run seed.js
+
+  k6-a:
+    <<: *k6
+    command: run -e VUS=10 --summary-export results/experimento-A.json availability.js
+
+  k6-b:
+    <<: *k6
+    command: run -e VUS=30 --summary-export results/experimento-B.json availability.js
+
+volumes:
+  agendafacil-data:
