@@ -1,8 +1,7 @@
 # Análise de Desempenho: `GET /appointments/availability`
 
-> ⚠️ **Os números abaixo são da execução de 07/12/2026 (14h38), feita na máquina de desenvolvimento com o k6 instalado via winget.
-> Eles devem ser atualizados com a execução final da equipe** (rode `scripts/run-performance.sh` ou
-> `scripts\run-performance.ps1` e copie `performance/results/comparacao.md` para a seção 3).
+> Execução de referência: **07/12/2026, 14h38**, na máquina descrita na seção 2. Se os experimentos forem
+> executados novamente (por exemplo, na gravação do vídeo), atualize a seção 3 com `performance/results/comparacao.md`.
 
 ## 1. Objetivo
 
@@ -56,8 +55,10 @@ Arquivos brutos: [`results/experimento-A.json`](results/experimento-A.json), [`r
 ### 4.1 Aumento do tempo de resposta
 
 Triplicar os usuários **aumentou pouco a vazão (+14 %)**, mas **mais que dobrou o tempo de resposta**
-(média +155 %, p95 +151 %). Isso indica que o sistema **já estava saturado com 10 VUs**: o gargalo é a CPU
-da máquina, e não a quantidade de usuários. Os VUs extras do Experimento B não geram trabalho novo; eles só entram na fila.
+(média +155 %, p95 +151 %). Isso indica que o conjunto **aplicação + gerador de carga já estava perto da
+saturação com 10 VUs**: os VUs extras do Experimento B quase não geram trabalho novo, eles só entram na fila.
+A causa mais provável é a CPU da máquina, compartilhada entre a API e o k6. Como não monitoramos CPU
+durante o teste (ver melhoria 8), isso é uma hipótese apoiada nas métricas abaixo, não uma medição direta.
 
 A Lei de Little (`N = X × R`, ou seja, usuários simultâneos = vazão × tempo por iteração) confirma isso:
 
@@ -65,7 +66,25 @@ A Lei de Little (`N = X × R`, ou seja, usuários simultâneos = vazão × tempo
 - B: 30 VUs ÷ 23.622 req/s ≈ **1,27 ms** por iteração (o k6 mediu 1,25 ms)
 
 Com a vazão praticamente fixa, o tempo cresce quase na mesma proporção do número de usuários.
-O efeito é ainda mais forte na **cauda**: p99 +188 % e máximo de 7,5 ms → 96 ms. Com mais threads disputando
+
+**Parte da piora está no próprio k6, não na API.** A diferença entre a duração da iteração e a duração da
+requisição é o tempo gasto pelo gerador de carga (montar a URL, validar o JSON nos `check`s, agendar o VU):
+
+| | Iteração (avg) | Requisição (avg) | Custo do k6 por iteração |
+|---|---:|---:|---:|
+| A (10 VUs) | 0,47 ms | 0,40 ms | ~0,08 ms |
+| B (30 VUs) | 1,25 ms | 1,01 ms | ~0,24 ms (**3×**) |
+
+O custo do lado do cliente triplicou, e o `http_req_blocked` (tempo que a requisição espera no k6 antes de sair)
+chegou a 48 ms em B, contra 7 ms em A. Isso reforça a limitação 1 (seção 5): com k6 e API na mesma máquina,
+não dá para atribuir toda a saturação à aplicação.
+
+**Cuidado ao ler a variação do p95.** Pela resolução do relógio no Windows (limitação 4), os tempos aparecem
+em degraus de ~0,5 ms: no Experimento A, p90 = 1,00 ms, p95 = 1,00 ms e mediana = 0,52 ms. O "+151 % no p95"
+corresponde a passar de "até 1 ms" para "até 2,5 ms". A tendência é real, mas a porcentagem exata não deve ser
+interpretada com precisão. A média, calculada sobre mais de um milhão de amostras, é o indicador mais confiável aqui.
+O efeito é ainda mais forte na **cauda**: p99 +188 % e máximo de 7,5 ms → 96 ms (o máximo é uma única
+requisição e deve ser lido como um pico isolado, não como tendência). Com mais threads disputando
 CPU, aparecem picos por troca de contexto, pausas do garbage collector e espera por conexão
 (30 requisições concorrentes contra um pool de **10 conexões**).
 
@@ -100,6 +119,9 @@ mais concorrência não traz mais vazão, só mais latência, principalmente na 
    não elimina, esse efeito.
 
 ## 6. Propostas de melhoria
+
+As melhorias 1, 2, 4, 6, 7 e 8 vêm diretamente do que foi observado no endpoint testado. As melhorias 3 e 5
+são recomendações gerais para a API, que não foram medidas nestes experimentos.
 
 | # | Melhoria | Problema que resolve | Impacto esperado |
 |---|---|---|---|
