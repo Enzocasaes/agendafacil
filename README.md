@@ -1,5 +1,7 @@
 # AgendaFácil
 
+[![CI](https://github.com/Enzocasaes/agendafacil/actions/workflows/ci.yml/badge.svg)](https://github.com/Enzocasaes/agendafacil/actions/workflows/ci.yml)
+
 API REST de **agendamento de serviços** (barbearia/salão), desenvolvida como trabalho final da disciplina
 **Teste de Software**. O foco não é a complexidade do sistema, e sim a demonstração de três técnicas de teste:
 
@@ -94,6 +96,8 @@ curl "http://localhost:8080/appointments/availability?date=2030-01-10&serviceId=
 > `.\mvnw.cmd test "-Dgroups=fault-injection"`. Se os acentos aparecerem quebrados no console, rode `chcp 65001` antes.
 
 **Relatórios do Cucumber:** `target/cucumber-reports/cucumber.html` (abra no navegador) e `cucumber.json`.
+**CI:** a cada push e pull request, o GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda todos os testes, mostra uma tabela
+de resultados no resumo da execução e publica os relatórios do Cucumber e do Surefire como artefatos para download.
 Relatórios do JUnit: `target/surefire-reports/`.
 
 ### Organização dos testes
