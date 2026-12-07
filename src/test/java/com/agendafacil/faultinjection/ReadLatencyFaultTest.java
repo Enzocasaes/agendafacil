@@ -11,7 +11,10 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,20 +69,30 @@ class ReadLatencyFaultTest extends FaultInjectionTestBase {
 
     @Test
     @DisplayName("RF05: 10 requisições simultâneas com banco lento → todas respondem 503 no prazo (sem esgotar threads)")
-    void concurrentSlowRequestsDoNotHangTheServer() {
+    void concurrentSlowRequestsDoNotHangTheServer() throws Exception {
         injectSlowAvailabilityQuery();
 
-        long start = System.nanoTime();
-        List<CompletableFuture<Integer>> calls = new ArrayList<>();
-        for (int i = 0; i < 10; i++) {
-            calls.add(CompletableFuture.supplyAsync(() -> given()
-                    .queryParam("date", DATE).queryParam("serviceId", CORTE)
-                    .get("/appointments/availability").statusCode()));
+        // Pool próprio com 1 thread por requisição + largada simultânea: o pool comum do Java tem só
+        // (núcleos - 1) threads e, em máquinas pequenas (ex.: runner do CI), as requisições sairiam em lotes.
+        int requests = 10;
+        ExecutorService clients = Executors.newFixedThreadPool(requests);
+        CountDownLatch startGate = new CountDownLatch(1);
+        List<Future<Integer>> calls = new ArrayList<>();
+        for (int i = 0; i < requests; i++) {
+            calls.add(clients.submit(() -> {
+                startGate.await();
+                return given().queryParam("date", DATE).queryParam("serviceId", CORTE)
+                        .get("/appointments/availability").statusCode();
+            }));
         }
-        List<Integer> statuses = calls.stream().map(CompletableFuture::join).toList();
+        long start = System.nanoTime();
+        startGate.countDown();
+        List<Integer> statuses = new ArrayList<>();
+        for (Future<Integer> call : calls) statuses.add(call.get());
         Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+        clients.shutdown();
 
-        assertThat(statuses).containsOnly(503).hasSize(10);
+        assertThat(statuses).containsOnly(503).hasSize(requests);
         assertThat(elapsed).isLessThan(Duration.ofSeconds(4));
     }
 
