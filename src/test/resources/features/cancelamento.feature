@@ -1,5 +1,5 @@
 # language: pt
-@cancelamento
+@bdd @cancelamento
 Funcionalidade: Cancelar agendamento (RF04)
   Como cliente da barbearia
   Quero cancelar um agendamento

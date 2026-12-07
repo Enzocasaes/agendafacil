@@ -12,12 +12,12 @@ import static io.cucumber.junit.platform.engine.Constants.PLUGIN_PUBLISH_QUIET_P
 /**
  * Executa todos os arquivos .feature de src/test/resources/features.
  *
- * Rodar só o BDD:            ./mvnw test -Dtest=RunCucumberTest
+ * Rodar só o BDD:            ./mvnw test -Dtest=RunCucumberTest   (ou -Dgroups=bdd)
  * Rodar só uma regra (tag):  ./mvnw test -Dtest=RunCucumberTest -Dcucumber.filter.tags="@RN04"
  *
  * Relatórios: target/cucumber-reports/cucumber.html e cucumber.json
  */
-@Suite
+@Suite(failIfNoTests = false)
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.agendafacil.bdd")

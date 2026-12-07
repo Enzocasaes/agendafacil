@@ -1,5 +1,5 @@
 # language: pt
-@consultas
+@bdd @consultas
 Funcionalidade: Consultar serviços e disponibilidade (RF01 e RF05)
   Como cliente da barbearia
   Quero ver os serviços e os horários livres

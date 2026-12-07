@@ -1,5 +1,5 @@
 # language: pt
-@agendamento
+@bdd @agendamento
 Funcionalidade: Realizar agendamento (RF02)
   Como cliente da barbearia
   Quero agendar um serviço em um horário livre
