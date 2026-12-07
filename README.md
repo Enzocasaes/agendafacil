@@ -138,7 +138,12 @@ docker compose up --build                              # API em http://localhost
 docker compose --profile perf run --rm k6-seed         # popula a massa de dados
 docker compose --profile perf run --rm k6-a            # Experimento A
 docker compose --profile perf run --rm k6-b            # Experimento B
+docker compose down                                    # para tudo (os dados continuam no volume; use -v para apagar)
 ```
+
+Para um teste rápido, passe outra duração: `docker compose --profile perf run --rm -e DURATION=10s k6-a`.
+Os resultados do k6 vão para `performance/results/`, que fica montada no container. Atenção: a carga roda na mesma máquina,
+passando pela rede virtual do Docker, então os números não são comparáveis aos da execução fora do Docker.
 
 ## Estrutura do repositório
 
