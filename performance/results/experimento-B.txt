@@ -1,0 +1,243 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: performance/availability.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 30 max VUs, 1m30s max duration (incl. graceful stop):
+              * availability: 30 looping VUs for 1m0s (gracefulStop: 30s)
+
+time="2026-12-07T11:07:19-03:00" level=info msg="Massa OK: 11 agendamentos ativos em 2026-12-09. VUs=30, duração=1m" source=console
+
+running (0m01.0s), 30/30 VUs, 23225 complete and 0 interrupted iterations
+availability   [   2% ] 30 VUs  0m01.0s/1m0s
+
+running (0m02.0s), 30/30 VUs, 47516 complete and 0 interrupted iterations
+availability   [   3% ] 30 VUs  0m02.0s/1m0s
+
+running (0m03.0s), 30/30 VUs, 71605 complete and 0 interrupted iterations
+availability   [   5% ] 30 VUs  0m03.0s/1m0s
+
+running (0m04.0s), 30/30 VUs, 96471 complete and 0 interrupted iterations
+availability   [   7% ] 30 VUs  0m04.0s/1m0s
+
+running (0m05.0s), 30/30 VUs, 119865 complete and 0 interrupted iterations
+availability   [   8% ] 30 VUs  0m05.0s/1m0s
+
+running (0m06.0s), 30/30 VUs, 143326 complete and 0 interrupted iterations
+availability   [  10% ] 30 VUs  0m06.0s/1m0s
+
+running (0m07.0s), 30/30 VUs, 166478 complete and 0 interrupted iterations
+availability   [  12% ] 30 VUs  0m07.0s/1m0s
+
+running (0m08.0s), 30/30 VUs, 189145 complete and 0 interrupted iterations
+availability   [  13% ] 30 VUs  0m08.0s/1m0s
+
+running (0m09.0s), 30/30 VUs, 213614 complete and 0 interrupted iterations
+availability   [  15% ] 30 VUs  0m09.0s/1m0s
+
+running (0m10.0s), 30/30 VUs, 237481 complete and 0 interrupted iterations
+availability   [  17% ] 30 VUs  0m10.0s/1m0s
+
+running (0m11.0s), 30/30 VUs, 262774 complete and 0 interrupted iterations
+availability   [  18% ] 30 VUs  0m11.0s/1m0s
+
+running (0m12.0s), 30/30 VUs, 286657 complete and 0 interrupted iterations
+availability   [  20% ] 30 VUs  0m12.0s/1m0s
+
+running (0m13.0s), 30/30 VUs, 309863 complete and 0 interrupted iterations
+availability   [  22% ] 30 VUs  0m13.0s/1m0s
+
+running (0m14.0s), 30/30 VUs, 333497 complete and 0 interrupted iterations
+availability   [  23% ] 30 VUs  0m14.0s/1m0s
+
+running (0m15.0s), 30/30 VUs, 358014 complete and 0 interrupted iterations
+availability   [  25% ] 30 VUs  0m15.0s/1m0s
+
+running (0m16.0s), 30/30 VUs, 383098 complete and 0 interrupted iterations
+availability   [  27% ] 30 VUs  0m16.0s/1m0s
+
+running (0m17.0s), 30/30 VUs, 407874 complete and 0 interrupted iterations
+availability   [  28% ] 30 VUs  0m17.0s/1m0s
+
+running (0m18.0s), 30/30 VUs, 431806 complete and 0 interrupted iterations
+availability   [  30% ] 30 VUs  0m18.0s/1m0s
+
+running (0m19.0s), 30/30 VUs, 455892 complete and 0 interrupted iterations
+availability   [  32% ] 30 VUs  0m19.0s/1m0s
+
+running (0m20.0s), 30/30 VUs, 479301 complete and 0 interrupted iterations
+availability   [  33% ] 30 VUs  0m20.0s/1m0s
+
+running (0m21.0s), 30/30 VUs, 503870 complete and 0 interrupted iterations
+availability   [  35% ] 30 VUs  0m21.0s/1m0s
+
+running (0m22.0s), 30/30 VUs, 528816 complete and 0 interrupted iterations
+availability   [  37% ] 30 VUs  0m22.0s/1m0s
+
+running (0m23.0s), 30/30 VUs, 553994 complete and 0 interrupted iterations
+availability   [  38% ] 30 VUs  0m23.0s/1m0s
+
+running (0m24.0s), 30/30 VUs, 579227 complete and 0 interrupted iterations
+availability   [  40% ] 30 VUs  0m24.0s/1m0s
+
+running (0m25.0s), 30/30 VUs, 603954 complete and 0 interrupted iterations
+availability   [  42% ] 30 VUs  0m25.0s/1m0s
+
+running (0m26.0s), 30/30 VUs, 628681 complete and 0 interrupted iterations
+availability   [  43% ] 30 VUs  0m26.0s/1m0s
+
+running (0m27.0s), 30/30 VUs, 653871 complete and 0 interrupted iterations
+availability   [  45% ] 30 VUs  0m27.0s/1m0s
+
+running (0m28.0s), 30/30 VUs, 678785 complete and 0 interrupted iterations
+availability   [  47% ] 30 VUs  0m28.0s/1m0s
+
+running (0m29.0s), 30/30 VUs, 702816 complete and 0 interrupted iterations
+availability   [  48% ] 30 VUs  0m29.0s/1m0s
+
+running (0m30.0s), 30/30 VUs, 726752 complete and 0 interrupted iterations
+availability   [  50% ] 30 VUs  0m30.0s/1m0s
+
+running (0m31.0s), 30/30 VUs, 751394 complete and 0 interrupted iterations
+availability   [  52% ] 30 VUs  0m31.0s/1m0s
+
+running (0m32.0s), 30/30 VUs, 775091 complete and 0 interrupted iterations
+availability   [  53% ] 30 VUs  0m32.0s/1m0s
+
+running (0m33.0s), 30/30 VUs, 800331 complete and 0 interrupted iterations
+availability   [  55% ] 30 VUs  0m33.0s/1m0s
+
+running (0m34.0s), 30/30 VUs, 824450 complete and 0 interrupted iterations
+availability   [  57% ] 30 VUs  0m34.0s/1m0s
+
+running (0m35.0s), 30/30 VUs, 849325 complete and 0 interrupted iterations
+availability   [  58% ] 30 VUs  0m35.0s/1m0s
+
+running (0m36.0s), 30/30 VUs, 874201 complete and 0 interrupted iterations
+availability   [  60% ] 30 VUs  0m36.0s/1m0s
+
+running (0m37.0s), 30/30 VUs, 899384 complete and 0 interrupted iterations
+availability   [  62% ] 30 VUs  0m37.0s/1m0s
+
+running (0m38.0s), 30/30 VUs, 925093 complete and 0 interrupted iterations
+availability   [  63% ] 30 VUs  0m38.0s/1m0s
+
+running (0m39.0s), 30/30 VUs, 950111 complete and 0 interrupted iterations
+availability   [  65% ] 30 VUs  0m39.0s/1m0s
+
+running (0m40.0s), 30/30 VUs, 975015 complete and 0 interrupted iterations
+availability   [  67% ] 30 VUs  0m40.0s/1m0s
+
+running (0m41.0s), 30/30 VUs, 1000174 complete and 0 interrupted iterations
+availability   [  68% ] 30 VUs  0m41.0s/1m0s
+
+running (0m42.0s), 30/30 VUs, 1025688 complete and 0 interrupted iterations
+availability   [  70% ] 30 VUs  0m42.0s/1m0s
+
+running (0m43.0s), 30/30 VUs, 1050060 complete and 0 interrupted iterations
+availability   [  72% ] 30 VUs  0m43.0s/1m0s
+
+running (0m44.0s), 30/30 VUs, 1075307 complete and 0 interrupted iterations
+availability   [  73% ] 30 VUs  0m44.0s/1m0s
+
+running (0m45.0s), 30/30 VUs, 1100448 complete and 0 interrupted iterations
+availability   [  75% ] 30 VUs  0m45.0s/1m0s
+
+running (0m46.0s), 30/30 VUs, 1124187 complete and 0 interrupted iterations
+availability   [  77% ] 30 VUs  0m46.0s/1m0s
+
+running (0m47.0s), 30/30 VUs, 1148824 complete and 0 interrupted iterations
+availability   [  78% ] 30 VUs  0m47.0s/1m0s
+
+running (0m48.0s), 30/30 VUs, 1173721 complete and 0 interrupted iterations
+availability   [  80% ] 30 VUs  0m48.0s/1m0s
+
+running (0m49.0s), 30/30 VUs, 1197750 complete and 0 interrupted iterations
+availability   [  82% ] 30 VUs  0m49.0s/1m0s
+
+running (0m50.0s), 30/30 VUs, 1221427 complete and 0 interrupted iterations
+availability   [  83% ] 30 VUs  0m50.0s/1m0s
+
+running (0m51.0s), 30/30 VUs, 1245960 complete and 0 interrupted iterations
+availability   [  85% ] 30 VUs  0m51.0s/1m0s
+
+running (0m52.0s), 30/30 VUs, 1270948 complete and 0 interrupted iterations
+availability   [  87% ] 30 VUs  0m52.0s/1m0s
+
+running (0m53.0s), 30/30 VUs, 1295647 complete and 0 interrupted iterations
+availability   [  88% ] 30 VUs  0m53.0s/1m0s
+
+running (0m54.0s), 30/30 VUs, 1319689 complete and 0 interrupted iterations
+availability   [  90% ] 30 VUs  0m54.0s/1m0s
+
+running (0m55.0s), 30/30 VUs, 1343082 complete and 0 interrupted iterations
+availability   [  92% ] 30 VUs  0m55.0s/1m0s
+
+running (0m56.0s), 30/30 VUs, 1366085 complete and 0 interrupted iterations
+availability   [  93% ] 30 VUs  0m56.0s/1m0s
+
+running (0m57.0s), 30/30 VUs, 1388764 complete and 0 interrupted iterations
+availability   [  95% ] 30 VUs  0m57.0s/1m0s
+
+running (0m58.0s), 30/30 VUs, 1412376 complete and 0 interrupted iterations
+availability   [  97% ] 30 VUs  0m58.0s/1m0s
+
+running (0m59.0s), 30/30 VUs, 1436622 complete and 0 interrupted iterations
+availability   [  98% ] 30 VUs  0m59.0s/1m0s
+
+running (1m00.0s), 30/30 VUs, 1461413 complete and 0 interrupted iterations
+availability   [ 100% ] 30 VUs  1m00.0s/1m0s
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:availability}
+    ✓ 'p(95)<200' p(95)=2.42ms
+
+    http_req_failed{name:availability}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_reqs{name:availability}
+    ✓ 'count>0' count=1461757
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2923514 48719.685785/s
+    checks_succeeded...: 100.00% 2923514 out of 2923514
+    checks_failed......: 0.00%   0 out of 2923514
+
+    ✓ status 200
+    ✓ possui availableSlots
+
+    HTTP
+    http_req_duration..............: avg=973.23µs min=0s med=999.8µs max=128.69ms p(90)=2ms    p(95)=2.42ms p(99)=4.01ms
+      { expected_response:true }...: avg=973.23µs min=0s med=999.8µs max=128.69ms p(90)=2ms    p(95)=2.42ms p(99)=4.01ms
+      { name:availability }........: avg=973.23µs min=0s med=999.8µs max=128.69ms p(90)=2ms    p(95)=2.42ms p(99)=4.01ms
+    http_req_failed................: 0.00%   0 out of 1461758
+      { name:availability }........: 0.00%   0 out of 1461757
+    http_reqs......................: 1461758 24359.859557/s
+      { name:availability }........: 1461757 24359.842893/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.2ms    min=0s med=1ms     max=132.73ms p(90)=2.12ms p(95)=3ms    p(99)=5.58ms
+    iterations.....................: 1461757 24359.842893/s
+    vus............................: 30      min=30           max=30
+    vus_max........................: 30      min=30           max=30
+
+    NETWORK
+    data_received..................: 391 MB  6.5 MB/s
+    data_sent......................: 180 MB  3.0 MB/s
+
+
+
+
+running (1m00.0s), 00/30 VUs, 1461757 complete and 0 interrupted iterations
+availability ✓ [ 100% ] 30 VUs  1m0s

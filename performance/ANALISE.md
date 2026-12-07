@@ -1,0 +1,130 @@
+# Análise de Desempenho: `GET /appointments/availability`
+
+> ⚠️ **Os números abaixo são de uma execução preliminar (07/12/2026), feita na máquina de desenvolvimento.
+> Eles devem ser atualizados com a execução final da equipe** (rode `scripts/run-performance.sh` ou
+> `scripts\run-performance.ps1` e copie `performance/results/comparacao.md` para a seção 3).
+
+## 1. Objetivo
+
+Medir como o endpoint de **verificação de disponibilidade (RF05)** se comporta quando a concorrência
+triplica: **Experimento A (10 usuários virtuais)** contra **Experimento B (30 usuários virtuais)**, com o mesmo
+endpoint, a mesma massa de dados, a mesma duração e a mesma máquina.
+
+O RF05 foi escolhido porque é a operação de leitura mais cara da API: a cada chamada ela busca o serviço,
+consulta os agendamentos ativos do dia e calcula até 20 janelas de horário verificando sobreposição.
+
+## 2. Metodologia
+
+| Item | Configuração |
+|---|---|
+| Ferramenta | k6 v2.4.0 |
+| Script | [`availability.js`](availability.js), executor `constant-vus` |
+| Experimento A | 10 VUs constantes por 1 minuto |
+| Experimento B | 30 VUs constantes por 1 minuto |
+| Requisição | `GET /appointments/availability?date=<dia aleatório da massa>&serviceId=<1..4 aleatório>` |
+| Think time | 0 (cada VU dispara a próxima requisição assim que recebe a resposta: **modelo fechado, carga máxima**) |
+| Massa de dados | [`seed.js`](seed.js): 60 dias, 800 tentativas → **700 agendamentos criados, 65 cancelados, 635 ativos** (~10,6 por dia); 90 tentativas recusadas com 409 e 10 com 422 pelas próprias regras de negócio |
+| Aquecimento | 15 s com 10 VUs antes do Experimento A (não medido), para o JIT da JVM não penalizar só o A |
+| Aplicação | Spring Boot 3.5 / Java 21.0.7, profile `perf`: H2 em **modo arquivo** recriado a cada execução, pool Hikari padrão (10 conexões), Tomcat padrão (200 threads) |
+| Máquina | AMD Ryzen 5 7600X (6 núcleos / 12 threads), 15,2 GB RAM, Windows 11. **k6 e aplicação na mesma máquina** |
+| Thresholds (informativos) | `p(95) < 200 ms` e `http_req_failed < 1 %`. Não interrompem o teste |
+
+Todas as métricas usam apenas as requisições com a tag `name:availability`, então a verificação feita no `setup()` não entra na conta.
+
+## 3. Resultados
+
+| Métrica | Experimento A (10 VUs) | Experimento B (30 VUs) | Variação A → B |
+|---|---:|---:|---:|
+| **Tempo médio** | 0,37 ms | 0,97 ms | **+162 %** |
+| Mediana | 0,52 ms | 1,00 ms | +92 % |
+| p(90) | 0,64 ms | 2,00 ms | +213 % |
+| **p(95)** | 1,00 ms | 2,43 ms | **+143 %** |
+| p(99) | 1,05 ms | 4,01 ms | +282 % |
+| Máximo | 12,05 ms | 128,69 ms | +968 % |
+| Total de requisições | 1.341.583 | 1.461.757 | +9 % |
+| **Throughput (RPS)** | 22.357 req/s | 24.360 req/s | **+9 %** |
+| **Taxa de erros** | 0,00 % | 0,00 % | sem variação |
+| Checks aprovados | 100 % | 100 % | sem variação |
+| Thresholds (p95 < 200 ms, erros < 1 %) | ✓ aprovados | ✓ aprovados | |
+
+Arquivos brutos: [`results/experimento-A.json`](results/experimento-A.json), [`results/experimento-B.json`](results/experimento-B.json)
+(gerados com `--summary-export`), saídas completas em `results/experimento-*.txt` e tabela gerada automaticamente em
+[`results/comparacao.md`](results/comparacao.md).
+
+## 4. Análise
+
+### 4.1 Aumento do tempo de resposta
+
+Triplicar os usuários **quase não aumentou a vazão (+9 %)**, mas **mais que dobrou o tempo de resposta**
+(média +162 %, p95 +143 %). Isso indica que o sistema **já estava saturado com 10 VUs**: o gargalo é a CPU
+da máquina, e não a quantidade de usuários. Os VUs extras do Experimento B não geram trabalho novo; eles só entram na fila.
+
+A Lei de Little (`N = X × R`, ou seja, usuários simultâneos = vazão × tempo por iteração) confirma isso:
+
+- A: 10 VUs ÷ 22.357 req/s ≈ **0,45 ms** por iteração (o k6 mediu 0,44 ms)
+- B: 30 VUs ÷ 24.360 req/s ≈ **1,23 ms** por iteração (o k6 mediu 1,21 ms)
+
+Com a vazão praticamente fixa, o tempo cresce quase na mesma proporção do número de usuários.
+O efeito é ainda mais forte na **cauda**: p99 +282 % e máximo de 12 ms → 129 ms. Com mais threads disputando
+CPU, aparecem picos por troca de contexto, pausas do garbage collector e espera por conexão
+(30 requisições concorrentes contra um pool de **10 conexões**).
+
+### 4.2 Erros
+
+**Nenhum erro nos dois experimentos** (0 de ~2,8 milhões de requisições). Mesmo saturada, a aplicação não
+rejeitou requisições nem estourou o timeout de leitura de 3 s (`agendafacil.read-timeout-ms`). Ela respondeu
+mais devagar, mas de forma correta. Os dois thresholds informativos foram aprovados com folga
+(p95 de 2,43 ms contra limite de 200 ms).
+
+### 4.3 Conclusão
+
+Para o volume de uma barbearia, o desempenho é mais do que suficiente: mesmo no Experimento B, 95 % das respostas
+saem em menos de 2,5 ms. O que os experimentos mostram é o **padrão de saturação**: a partir de certo ponto,
+mais concorrência não traz mais vazão, só mais latência, principalmente na cauda (p99 e máximo).
+
+## 5. Limitações observadas (ameaças à validade)
+
+1. **k6 e aplicação na mesma máquina.** A mais de 20 mil req/s, o próprio k6 consome boa parte da CPU, e parte da
+   saturação pode vir do gerador de carga, não da API. O ideal é rodar o k6 em outra máquina.
+2. **H2 embutido na mesma JVM.** Não existe latência de rede até o banco, e a base cabe inteira em memória/cache.
+   Um banco real (PostgreSQL em outro servidor) teria tempos bem maiores e outro gargalo, provavelmente o pool de conexões.
+3. **Massa pequena.** Com 635 agendamentos ativos, a consulta sem índice ainda é barata. O custo cresce com o volume
+   (ver melhoria 1). Para testar volumes maiores, use `-e SEED_DAYS=365` no seed e no teste.
+4. **Resolução do relógio no Windows.** Valores abaixo de 1 ms aparecem "quantizados" (min = 0 s, mediana de exatamente
+   1,00 ms em B). Os valores sub-milissegundo devem ser lidos como ordem de grandeza.
+5. **Sem think time.** Usuários reais não disparam requisições sem pausa. O teste mede a capacidade máxima, não um
+   cenário de uso real. Para simular usuários, use `-e THINK_TIME=1`.
+6. **Uma única execução de 1 minuto por experimento.** Não há repetição para medir variância. O recomendado é rodar
+   3 vezes e usar a mediana.
+7. **Ordem dos experimentos.** B sempre roda depois de A (com a JVM mais "quente"). O aquecimento de 15 s reduz, mas
+   não elimina, esse efeito.
+
+## 6. Propostas de melhoria
+
+| # | Melhoria | Problema que resolve | Impacto esperado |
+|---|---|---|---|
+| 1 | **Índice** em `appointments(status, start_date_time)` (e/ou `(start_date_time, end_date_time)`) | Hoje a busca de agendamentos do dia faz varredura completa da tabela: custo O(n) no total de agendamentos já feitos | Busca O(log n); essencial quando a base crescer (meses ou anos de histórico) |
+| 2 | **Cache dos serviços** (Spring Cache + Caffeine) em `findById`/`findAll` | O catálogo quase nunca muda, mas é lido do banco em toda chamada de disponibilidade e de `/services` | Uma consulta a menos por requisição; menos uso do pool de conexões |
+| 3 | **Paginação** em `GET /appointments` (`Pageable`, `?page=&size=`) | A listagem devolve todos os registros: o tempo e o tamanho da resposta crescem sem limite | Resposta de tamanho constante |
+| 4 | **Ajuste do pool de conexões** (Hikari `maximum-pool-size`) junto com as threads do Tomcat | 30+ requisições simultâneas disputam 10 conexões, o que gera espera e piora a cauda (p99/máximo) | Menos espera por conexão. O tamanho deve ser medido, não "quanto maior melhor" |
+| 5 | **Banco real (PostgreSQL)** em vez de H2 | H2 não é indicado para produção, e os números atuais não representam o custo real de I/O e rede | Medições realistas, além de concorrência e durabilidade adequadas |
+| 6 | **Cache da disponibilidade por (data, serviço)**, invalidado ao criar ou cancelar | Muitos clientes consultando o mesmo dia recalculam o mesmo resultado | Leituras repetidas viram acesso a memória |
+| 7 | **Gerador de carga separado** e **repetição** dos experimentos (3×) | Limitações 1 e 6 | Resultados mais confiáveis para comparar |
+| 8 | **Monitoramento** (Actuator + Micrometer/Prometheus) durante o teste | Hoje só vemos o lado do cliente (k6) | Correlacionar latência com CPU, GC e uso do pool |
+
+## 7. Como reproduzir
+
+```bash
+./scripts/run-performance.sh                 # Linux/macOS/Git Bash
+scripts\run-performance.bat                  # Windows (chama o .ps1)
+.\scripts\run-performance.ps1 -Duration 1m   # Windows PowerShell
+```
+
+Ou manualmente, com a aplicação rodando em `localhost:8080`:
+
+```bash
+k6 run performance/seed.js
+k6 run -e VUS=10 --summary-export performance/results/experimento-A.json performance/availability.js
+k6 run -e VUS=30 --summary-export performance/results/experimento-B.json performance/availability.js
+k6 run -q performance/compare.js             # gera performance/results/comparacao.md
+```
