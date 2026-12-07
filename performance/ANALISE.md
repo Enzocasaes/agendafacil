@@ -1,6 +1,6 @@
 # Análise de Desempenho: `GET /appointments/availability`
 
-> ⚠️ **Os números abaixo são de uma execução preliminar (07/12/2026), feita na máquina de desenvolvimento.
+> ⚠️ **Os números abaixo são da execução de 07/12/2026 (14h38), feita na máquina de desenvolvimento com o k6 instalado via winget.
 > Eles devem ser atualizados com a execução final da equipe** (rode `scripts/run-performance.sh` ou
 > `scripts\run-performance.ps1` e copie `performance/results/comparacao.md` para a seção 3).
 
@@ -35,14 +35,14 @@ Todas as métricas usam apenas as requisições com a tag `name:availability`, e
 
 | Métrica | Experimento A (10 VUs) | Experimento B (30 VUs) | Variação A → B |
 |---|---:|---:|---:|
-| **Tempo médio** | 0,37 ms | 0,97 ms | **+162 %** |
-| Mediana | 0,52 ms | 1,00 ms | +92 % |
-| p(90) | 0,64 ms | 2,00 ms | +213 % |
-| **p(95)** | 1,00 ms | 2,43 ms | **+143 %** |
-| p(99) | 1,05 ms | 4,01 ms | +282 % |
-| Máximo | 12,05 ms | 128,69 ms | +968 % |
-| Total de requisições | 1.341.583 | 1.461.757 | +9 % |
-| **Throughput (RPS)** | 22.357 req/s | 24.360 req/s | **+9 %** |
+| **Tempo médio** | 0,40 ms | 1,01 ms | **+155 %** |
+| Mediana | 0,52 ms | 1,00 ms | +94 % |
+| p(90) | 1,00 ms | 2,00 ms | +100 % |
+| **p(95)** | 1,00 ms | 2,51 ms | **+151 %** |
+| p(99) | 1,50 ms | 4,33 ms | +188 % |
+| Máximo | 7,50 ms | 96,25 ms | +1.184 % |
+| Total de requisições | 1.247.987 | 1.417.601 | +14 % |
+| **Throughput (RPS)** | 20.797 req/s | 23.622 req/s | **+14 %** |
 | **Taxa de erros** | 0,00 % | 0,00 % | sem variação |
 | Checks aprovados | 100 % | 100 % | sem variação |
 | Thresholds (p95 < 200 ms, erros < 1 %) | ✓ aprovados | ✓ aprovados | |
@@ -55,36 +55,36 @@ Arquivos brutos: [`results/experimento-A.json`](results/experimento-A.json), [`r
 
 ### 4.1 Aumento do tempo de resposta
 
-Triplicar os usuários **quase não aumentou a vazão (+9 %)**, mas **mais que dobrou o tempo de resposta**
-(média +162 %, p95 +143 %). Isso indica que o sistema **já estava saturado com 10 VUs**: o gargalo é a CPU
+Triplicar os usuários **aumentou pouco a vazão (+14 %)**, mas **mais que dobrou o tempo de resposta**
+(média +155 %, p95 +151 %). Isso indica que o sistema **já estava saturado com 10 VUs**: o gargalo é a CPU
 da máquina, e não a quantidade de usuários. Os VUs extras do Experimento B não geram trabalho novo; eles só entram na fila.
 
 A Lei de Little (`N = X × R`, ou seja, usuários simultâneos = vazão × tempo por iteração) confirma isso:
 
-- A: 10 VUs ÷ 22.357 req/s ≈ **0,45 ms** por iteração (o k6 mediu 0,44 ms)
-- B: 30 VUs ÷ 24.360 req/s ≈ **1,23 ms** por iteração (o k6 mediu 1,21 ms)
+- A: 10 VUs ÷ 20.797 req/s ≈ **0,48 ms** por iteração (o k6 mediu 0,47 ms)
+- B: 30 VUs ÷ 23.622 req/s ≈ **1,27 ms** por iteração (o k6 mediu 1,25 ms)
 
 Com a vazão praticamente fixa, o tempo cresce quase na mesma proporção do número de usuários.
-O efeito é ainda mais forte na **cauda**: p99 +282 % e máximo de 12 ms → 129 ms. Com mais threads disputando
+O efeito é ainda mais forte na **cauda**: p99 +188 % e máximo de 7,5 ms → 96 ms. Com mais threads disputando
 CPU, aparecem picos por troca de contexto, pausas do garbage collector e espera por conexão
 (30 requisições concorrentes contra um pool de **10 conexões**).
 
 ### 4.2 Erros
 
-**Nenhum erro nos dois experimentos** (0 de ~2,8 milhões de requisições). Mesmo saturada, a aplicação não
+**Nenhum erro nos dois experimentos** (0 de ~2,7 milhões de requisições). Mesmo saturada, a aplicação não
 rejeitou requisições nem estourou o timeout de leitura de 3 s (`agendafacil.read-timeout-ms`). Ela respondeu
 mais devagar, mas de forma correta. Os dois thresholds informativos foram aprovados com folga
-(p95 de 2,43 ms contra limite de 200 ms).
+(p95 de 2,51 ms contra limite de 200 ms).
 
 ### 4.3 Conclusão
 
 Para o volume de uma barbearia, o desempenho é mais do que suficiente: mesmo no Experimento B, 95 % das respostas
-saem em menos de 2,5 ms. O que os experimentos mostram é o **padrão de saturação**: a partir de certo ponto,
+saem em cerca de 2,5 ms. O que os experimentos mostram é o **padrão de saturação**: a partir de certo ponto,
 mais concorrência não traz mais vazão, só mais latência, principalmente na cauda (p99 e máximo).
 
 ## 5. Limitações observadas (ameaças à validade)
 
-1. **k6 e aplicação na mesma máquina.** A mais de 20 mil req/s, o próprio k6 consome boa parte da CPU, e parte da
+1. **k6 e aplicação na mesma máquina.** A cerca de 20 mil req/s, o próprio k6 consome boa parte da CPU, e parte da
    saturação pode vir do gerador de carga, não da API. O ideal é rodar o k6 em outra máquina.
 2. **H2 embutido na mesma JVM.** Não existe latência de rede até o banco, e a base cabe inteira em memória/cache.
    Um banco real (PostgreSQL em outro servidor) teria tempos bem maiores e outro gargalo, provavelmente o pool de conexões.
