@@ -248,11 +248,6 @@ para soar natural, não precisam ser decoradas palavra por palavra. Se a equipe 
 > confirma: usuários divididos pela vazão dá exatamente o tempo de cada requisição. A causa provável é a CPU dividida
 > entre a API e o k6, mas isso é uma **hipótese**, porque não monitoramos a CPU durante o teste.
 >
-> E **nem toda a piora é da API**: o custo do próprio k6 por iteração triplicou, de 0,08 para 0,24 milissegundo, e a
-> espera dentro do k6 antes de enviar a requisição chegou a 48 milissegundos. Outro detalhe: o p95 aparece em degraus
-> de cerca de meio milissegundo, então a **média** é o indicador mais confiável aqui. O máximo de 96 milissegundos foi
-> um pico isolado.
->
 > Também temos que ser honestos sobre as **limitações**: o k6 e a aplicação rodaram na mesma máquina; o H2 roda dentro
 > da própria aplicação, sem latência de rede; a massa de dados é pequena; e fizemos uma execução por experimento.
 >
