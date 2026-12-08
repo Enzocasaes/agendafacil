@@ -243,12 +243,18 @@ para soar natural, não precisam ser decoradas palavra por palavra. Se a equipe 
 > tempo em que 95 % das requisições respondem, foi de **1 para 2,5 milissegundos**. **Zero erros** nos dois.
 >
 > O dado mais interessante é este: **triplicamos os usuários e a vazão subiu só 14 %**, de cerca de 20,8 mil para
-> 23,6 mil requisições por segundo, enquanto o tempo de resposta **mais que dobrou**. Isso indica **saturação**: o sistema já
-> estava no limite da CPU com 10 usuários, e os outros 20 só entraram na fila. A Lei de Little confirma: usuários
-> divididos pela vazão dá exatamente o tempo de cada requisição.
+> 23,6 mil requisições por segundo, enquanto o tempo de resposta **mais que dobrou**. Isso indica **saturação**: o
+> conjunto já estava perto do limite com 10 usuários, e os outros 20 basicamente entraram na fila. A Lei de Little
+> confirma: usuários divididos pela vazão dá exatamente o tempo de cada requisição. A causa provável é a CPU dividida
+> entre a API e o k6, mas isso é uma **hipótese**, porque não monitoramos a CPU durante o teste.
 >
-> Também temos que ser honestos sobre as **limitações**: o k6 e a aplicação rodaram na mesma máquina, disputando
-> CPU; o H2 roda dentro da própria aplicação, sem latência de rede; e a massa de dados é pequena.
+> E **nem toda a piora é da API**: o custo do próprio k6 por iteração triplicou, de 0,08 para 0,24 milissegundo, e a
+> espera dentro do k6 antes de enviar a requisição chegou a 48 milissegundos. Outro detalhe: o p95 aparece em degraus
+> de cerca de meio milissegundo, então a **média** é o indicador mais confiável aqui. O máximo de 96 milissegundos foi
+> um pico isolado.
+>
+> Também temos que ser honestos sobre as **limitações**: o k6 e a aplicação rodaram na mesma máquina; o H2 roda dentro
+> da própria aplicação, sem latência de rede; a massa de dados é pequena; e fizemos uma execução por experimento.
 >
 > Como **melhorias**, propomos: um **índice** na tabela de agendamentos, porque hoje a busca percorre a tabela inteira;
 > **cache** do catálogo de serviços; **paginação** na listagem; ajuste do **pool de conexões**; e trocar o H2 por um
