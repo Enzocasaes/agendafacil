@@ -2,6 +2,72 @@
 
 **Duração alvo:** 12 a 14 minutos · **Formato:** gravação de tela com narração.
 
+## Ambiente pronto para gravação
+
+Os scripts abaixo deixam a demonstração reproduzível no Windows. O k6 roda pela imagem oficial no Docker; não é
+necessário instalá-lo globalmente. A aplicação usa o profile `video`, com banco separado e recriado a cada início.
+
+### 1. Preparação única antes de gravar
+
+Abra o PowerShell na raiz do repositório e execute:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-video.ps1
+```
+
+Esse comando confere Java 21, OBS e Docker; prepara o k6; executa os 61 testes; copia as evidências para
+`docs/evidencias`; e empacota a aplicação.
+
+### 2. Início da demonstração
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-video-demo.ps1
+```
+
+O Swagger e o relatório Cucumber serão abertos automaticamente. A API roda em segundo plano em
+`http://localhost:8080`, com logs em `target/video-demo/`.
+
+### 3. Desempenho durante a gravação
+
+Para não deixar o vídeo parado por mais de dois minutos, demonstre versões de 10 segundos dos mesmos experimentos:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-video-performance.ps1
+```
+
+Depois, mostre os resultados oficiais de 1 minuto em `performance/results/comparacao.md`. Para executar novamente
+os experimentos oficiais, use `-Duration 1m`.
+
+### 4. Encerramento
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop-video-demo.ps1
+```
+
+## Configuração recomendada do OBS
+
+- Execute `C:\Program Files\obs-studio\bin\64bit\obs64.exe`.
+- Em **Configurações → Vídeo**, use resolução de saída `1920x1080` e `30 FPS`.
+- Em **Configurações → Saída → Gravação**, escolha formato `MKV`. Depois use **Arquivo → Remuxar gravações** para MP4.
+- Crie uma cena chamada `AgendaFácil` com **Captura de tela** e **Captura de entrada de áudio**.
+- Verifique se o medidor do microfone chega à faixa amarela sem atingir o vermelho.
+- Oculte notificações do Windows e feche abas com dados pessoais.
+- Aumente o zoom do navegador e do editor para aproximadamente 150%.
+- Faça uma gravação de teste de 20 segundos e confirme imagem, voz e tamanho do texto antes da gravação final.
+
+## Ordem prática de gravação
+
+Grave em blocos separados; isso facilita cortes e evita refazer tudo:
+
+1. Abertura e escopo, mostrando o README.
+2. Swagger: serviços, POST 201, conflito 409, disponibilidade e cancelamento.
+3. BDD: feature, step Java, execução e relatório HTML.
+4. Fault Injection: código dos pontos de falha, execução e relatório salvo.
+5. Desempenho: script, demonstração curta e tabela dos experimentos oficiais.
+6. Conclusão e aprendizados.
+
+Use as falas detalhadas abaixo como guia. Não é necessário lê-las literalmente.
+
 Cada bloco traz **o que mostrar na tela**, **o que fazer** e **o que falar**. As falas são uma sugestão: leiam antes
 para soar natural, não precisam ser decoradas palavra por palavra. Se a equipe tiver mais de uma pessoa, a coluna
 "Quem" sugere uma divisão. Troquem os nomes como preferirem.
@@ -22,8 +88,8 @@ para soar natural, não precisam ser decoradas palavra por palavra. Se a equipe 
 
 - [ ] Terminal com **fonte grande** (zoom de 140 % a 160 %) e tema claro, se possível.
 - [ ] No Windows, rode `chcp 65001` no terminal para os acentos aparecerem certos.
-- [ ] Apague a pasta `data/` para começar com o banco limpo (só os 4 serviços).
-- [ ] Rode `./mvnw test` uma vez antes, para baixar as dependências: a gravação fica mais rápida.
+- [ ] Rode `scripts\prepare-video.ps1` antes; o profile `video` já começa com banco isolado e limpo.
+- [ ] Confirme que `docs/evidencias/04-mvn-test-resumo.md` mostra 61 testes aprovados.
 - [ ] Deixe abertos no VS Code/IntelliJ, em abas: `agendamento.feature`, `cancelamento.feature`, `AgendaFacilSteps.java`,
       `CancelAppointmentFaultTest.java`, `ReadLatencyFaultTest.java`, `TimeLimiter.java`, `availability.js`, `performance/ANALISE.md`.
 - [ ] Se o bloco 4 não for rodar ao vivo, tenha prints ou um trecho gravado da execução completa (`scripts\run-performance.bat` leva ~3 min).
@@ -64,7 +130,7 @@ para soar natural, não precisam ser decoradas palavra por palavra. Se a equipe 
 
 ### 1.2 Demonstração no Swagger (1:50)
 
-**Fazer:** `./mvnw spring-boot:run` (já rodando antes) → abrir http://localhost:8080/swagger-ui.html
+**Fazer:** executar `scripts\start-video-demo.ps1` antes da gravação → abrir http://localhost:8080/swagger-ui.html
 
 **Passo 1: `GET /services`**, Try it out → Execute.
 
@@ -135,19 +201,19 @@ para soar natural, não precisam ser decoradas palavra por palavra. Se a equipe 
 **Fazer:**
 
 ```bash
-./mvnw test -Dtest=RunCucumberTest
+.\mvnw.cmd test "-Dtest=RunCucumberTest"
 ```
 
 > "Rodando só os testes de BDD… são **20 cenários**, cobrindo sucesso, conflito, data passada, serviço inexistente,
 > cancelamento que libera horário, cancelamento duplicado e horário de funcionamento. Todos passando."
 
-**Abrir** `target/cucumber-reports/cucumber.html` no navegador e expandir um cenário.
+**Abrir** `docs/evidencias/05-cucumber-report.html` no navegador e expandir um cenário.
 
 > "O Cucumber gera este relatório em HTML, com cada passo marcado em verde. Também dá para rodar só uma regra pelas
 > tags, por exemplo só a RN04:"
 
 ```bash
-./mvnw test -Dtest=RunCucumberTest -Dcucumber.filter.tags="@RN04"
+.\mvnw.cmd test "-Dtest=RunCucumberTest" "-Dcucumber.filter.tags=@RN04"
 ```
 
 ---
@@ -192,7 +258,7 @@ para soar natural, não precisam ser decoradas palavra por palavra. Se a equipe 
 **Fazer:**
 
 ```bash
-./mvnw test -Dgroups=fault-injection
+.\mvnw.cmd test "-Dgroups=fault-injection"
 ```
 
 > "São 9 testes cobrindo os três cenários: falha ao gravar o agendamento, falha ao gravar o cancelamento e latência.
@@ -202,7 +268,7 @@ para soar natural, não precisam ser decoradas palavra por palavra. Se a equipe 
 `AppointmentService.java` e rodar de novo.
 
 ```bash
-./mvnw test -Dtest=CancelAppointmentFaultTest
+.\mvnw.cmd test "-Dtest=CancelAppointmentFaultTest"
 ```
 
 > "E como saber se esses testes realmente pegam defeitos? Fizemos um teste: **removemos o `@Transactional`** do
@@ -231,7 +297,7 @@ para soar natural, não precisam ser decoradas palavra por palavra. Se a equipe 
 
 ### 4.2 Execução (0:20)
 
-**Tela:** trecho gravado (ou ao vivo com `-Duration 10s`) do `scripts\run-performance.bat`.
+**Tela:** execução ao vivo do `scripts\run-video-performance.ps1`, que usa 10 segundos por experimento.
 
 > "Este script faz tudo sozinho: sobe a aplicação, popula o banco, aquece, roda A, roda B e gera a tabela comparativa."
 

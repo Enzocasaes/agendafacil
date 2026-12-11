@@ -1,0 +1,21 @@
+﻿Fault Injection - relatórios do Maven Surefire
+Gerado em: 2026-12-08 20:21:10 -03:00
+
+===== com.agendafacil.faultinjection.CancelAppointmentFaultTest.txt =====
+-------------------------------------------------------------------------------
+Test set: com.agendafacil.faultinjection.CancelAppointmentFaultTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.12 s -- in com.agendafacil.faultinjection.CancelAppointmentFaultTest
+
+===== com.agendafacil.faultinjection.CreateAppointmentPersistenceFaultTest.txt =====
+-------------------------------------------------------------------------------
+Test set: com.agendafacil.faultinjection.CreateAppointmentPersistenceFaultTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.484 s -- in com.agendafacil.faultinjection.CreateAppointmentPersistenceFaultTest
+
+===== com.agendafacil.faultinjection.ReadLatencyFaultTest.txt =====
+-------------------------------------------------------------------------------
+Test set: com.agendafacil.faultinjection.ReadLatencyFaultTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.530 s -- in com.agendafacil.faultinjection.ReadLatencyFaultTest
+

@@ -135,6 +135,19 @@ k6 run -e VUS=10 performance/services.js                                        
 
 Resultados em `performance/results/` e análise em [`performance/ANALISE.md`](performance/ANALISE.md).
 
+## Preparação para gravar o vídeo
+
+No Windows, um único comando valida Java, OBS e Docker, prepara o k6 via Docker, executa os testes, copia as
+evidências persistentes e empacota a API:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-video.ps1
+```
+
+Depois use `scripts/start-video-demo.ps1`, `scripts/run-video-performance.ps1` e `scripts/stop-video-demo.ps1`.
+O roteiro completo, incluindo a configuração do OBS e as falas sugeridas, está em
+[`docs/roteiro-video.md`](docs/roteiro-video.md).
+
 ## Docker (opcional)
 
 ```bash

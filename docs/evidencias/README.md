@@ -1,20 +1,28 @@
 # Evidências
 
-Pasta para guardar as evidências usadas no relatório e no vídeo. Sugestão de nomes e conteúdo:
+Esta pasta contém evidências persistentes da execução dos três desafios. Diferentemente de `target/`, estes arquivos
+devem ser versionados no Git.
 
-| Arquivo sugerido | O que salvar | Como gerar |
-|---|---|---|
-| `01-swagger.png` | Swagger UI com os endpoints | `./mvnw spring-boot:run` → http://localhost:8080/swagger-ui.html |
-| `02-swagger-post-201.png` | Um POST com sucesso (201) no Swagger | "Try it out" em `POST /appointments` |
-| `03-swagger-post-409.png` | O mesmo horário de novo → 409 "Horário indisponível" | Repetir o POST |
-| `04-mvn-test.png` | Saída do `./mvnw test` com `Tests run: 61, Failures: 0` | `./mvnw test` |
-| `05-cucumber-report.png` + `cucumber.html` | Relatório HTML do Cucumber | `./mvnw test -Dtest=RunCucumberTest` → copiar `target/cucumber-reports/cucumber.html` |
-| `06-fault-injection.png` | Saída do `./mvnw test -Dgroups=fault-injection` | — |
-| `07-fault-injection-surefire.txt` | Relatório do Surefire dos testes de falha | copiar `target/surefire-reports/*FaultTest.txt` |
-| `08-k6-experimento-A.png` / `09-k6-experimento-B.png` | Resumo final do k6 de cada experimento | `scripts/run-performance.*` |
-| `10-comparacao.png` | Tabela de `performance/results/comparacao.md` | — |
+| Arquivo | Evidência |
+|---|---|
+| `04-mvn-test-resumo.md` | Total da suíte automatizada e resultado por classe |
+| `05-cucumber-report.html` | Relatório navegável dos 20 cenários BDD |
+| `05-cucumber-report.json` | Resultado estruturado do Cucumber |
+| `06-fault-injection-surefire.txt` | Relatórios dos 9 testes de Fault Injection |
+| `08-k6-experimento-A.txt` | Saída completa do experimento oficial A: 10 VUs por 1 minuto |
+| `09-k6-experimento-B.txt` | Saída completa do experimento oficial B: 30 VUs por 1 minuto |
+| `10-k6-comparacao.md` | Tabela comparativa das métricas obrigatórias |
 
-Os arquivos `performance/results/experimento-A.json` e `experimento-B.json` (exportados com `--summary-export`) já
-ficam versionados na pasta `performance/results/`.
+## Atualização automática
 
-> Dica: a pasta `target/` é apagada a cada build e não vai para o git. Copie para cá o que precisar guardar.
+Na raiz do projeto, execute:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\collect-evidence.ps1
+```
+
+O script executa todos os testes, confere os relatórios e atualiza as cópias desta pasta. Para apenas recopiá-los
+depois de uma execução já concluída, use `-SkipTests`.
+
+As demonstrações do Swagger (201, 409 e cancelamento) são mostradas ao vivo no vídeo, usando o banco isolado do
+profile `video`. O roteiro contém os corpos JSON e a ordem exata das operações.
