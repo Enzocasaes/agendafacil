@@ -13,6 +13,15 @@ API REST de **agendamento de serviços** (barbearia/salão), desenvolvida como t
 
 Sem interface gráfica, autenticação, pagamento ou notificações: a demonstração é feita pelo **Swagger**.
 
+## Equipe
+
+- Arthur Pedra
+- Enzo Casaes
+- Gabriel Chagas
+- Leonardo Viana
+- Marcus
+- Pedro Henrique Maia
+
 ## Stack
 
 - Java 21, Spring Boot 3.5 (Web, Data JPA, Validation, Actuator), Maven (com Maven Wrapper)
